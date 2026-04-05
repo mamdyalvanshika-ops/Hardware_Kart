@@ -7,8 +7,8 @@ import CloseIcon from '@material-ui/icons/Close';
 import { useHistory } from 'react-router-dom';
 import ContactMailIcon from '@material-ui/icons/ContactMail';
 import ArrowBack from '@material-ui/icons/NavigateBeforeTwoTone';
-import { confirmAlert } from 'react-confirm-alert'; // Import
-import 'react-confirm-alert/src/react-confirm-alert.css'; // Import css
+import { confirmAlert } from 'react-confirm-alert'; 
+import 'react-confirm-alert/src/react-confirm-alert.css'; 
 import * as api from '../../api/index.js';
 
 import useStyles from './styles';
@@ -19,53 +19,53 @@ const CompanyForm = () => {
     const [name, setName] = useState('');
     const [city, setCity] = useState('');
     const [state, setState] = useState('');
-    const [contact, setContact] = useState('');
+    const [contact, setContact] = useState(''); // email
+    const [phone, setPhone] = useState('');     // ✅ NEW
     const [description, setDescription] = useState('');
     const [open, setOpen] = React.useState(false);
+
     const history = useHistory();
     const classes = useStyles();
 
-    useEffect(() => {
-        //console.log(JSON.parse(localStorage.getItem('profile')).result);
-        //setName(JSON.parse(localStorage.getItem('profile')).result.name);
-        //setEmail(JSON.parse(localStorage.getItem('profile')).result.email);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    useEffect(() => {}, []);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        //console.log(form);
+
         confirmAlert({
-            title: "Are You Sure?",
-            message: "Your Seller Account Request will be verified within 2-3 Business Working Days...",
+            title: "Submit Application?",
+            message: "Your Seller Account Request will be verified within 2-3 Business Days.",
             buttons: [
                 {
-                    label: 'Send',
+                    label: 'Submit Request',
                     onClick: () => {
-                        var companyData = { name: name, gst: gst, address: address, city: city, state: state, contact: contact, description: description };
+                        const companyData = {
+                            name,
+                            gst,
+                            address,
+                            city,
+                            state,
+                            contact,     // email
+                            phone,       // ✅ NEW
+                            description
+                        };
+
                         api.addCompany(companyData)
-                            .then(data => {
+                            .then(() => {
                                 setOpen(true);
                                 setName('');
                                 setAddress('');
                                 setCity('');
                                 setState('');
-                                setContact(''); setGst(''); setDescription('');
+                                setContact('');
+                                setPhone('');   // ✅ reset
+                                setGst('');
+                                setDescription('');
                             })
                             .catch(err => console.log(err));
                     }
                 },
-                {
-                    label: 'Cancel',
-                    onClick: () => {
-                        setOpen(true);
-                        setName('');
-                        setAddress('');
-                        setCity('');
-                        setState('');
-                        setContact(''); setGst(''); setDescription('');
-                    }
-                }
+                { label: 'Cancel', onClick: () => {} }
             ]
         });
     };
@@ -76,66 +76,106 @@ const CompanyForm = () => {
     }
 
     return (
-        <Container maxWidth="lg" style={{ marginBottom: 20 }}>
-            <Collapse in={open}>
+        <Container component="main" maxWidth="sm" style={{ paddingBottom: 40, paddingTop: 20 }}>
+
+            <Collapse in={open} style={{marginBottom: 20}}>
                 <Alert
+                    severity="success"
                     action={
-                        <IconButton
-                            aria-label="close"
-                            color="inherit"
-                            size="small"
-                            onClick={() => {
-                                setOpen(false);
-                            }}
-                        >
+                        <IconButton size="small" onClick={() => setOpen(false)}>
                             <CloseIcon fontSize="inherit" />
                         </IconButton>
                     }>
-                    Sent...
+                    Application Sent Successfully! We will contact you shortly.
                 </Alert>
             </Collapse>
-            <Button variant="outlined" style={{ width: 120, marginTop: 10 }} fontSize="medium" color="inherit" startIcon={<ArrowBack style={{ fontSize: 30 }} />} onClick={(e) => handleClick(e)} backgroundcolor="gray">Back</Button>
-            <Container component="main" maxWidth="xs">
-                <Paper className={classes.paper} elevation={3}>
-                    <Avatar className={classes.avatar}>
-                        <ContactMailIcon />
-                    </Avatar>
-                    <Typography variant="h5" component="h1" fontWeight="fontWeightBold">
-                        Company Details
-                    </Typography>
-                    <Typography variant="body1" component="p" fontWeight="fontWeightMedium">
-                        Become a Seller with us
-                    </Typography>
-                    <form className={classes.form} onSubmit={handleSubmit}>
-                        <Grid container spacing={2}>
-                            <Grid item xs={12} sm={12}>
-                                <TextField name="name" type="text" fullWidth variant="outlined" label="Company Name" value={name} onChange={e => setName(e.target.value)} required autoFocus />
-                            </Grid>
-                            <Grid item xs={12} sm={12}>
-                                <TextField name="gst" type="text" fullWidth variant="outlined" label="Gst No." value={gst} onChange={e => setGst(e.target.value)} required />
-                            </Grid>
-                            <Grid item xs={12} sm={12}>
-                                <TextField name="address" type="text" fullWidth variant="outlined" label="Address" value={address} onChange={e => setAddress(e.target.value)} required />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <TextField name="city" type="text" fullWidth variant="outlined" label="City" value={city} onChange={e => setCity(e.target.value)} required />
-                            </Grid>
-                            <Grid item xs={12} sm={6}>
-                                <TextField name="state" type="text" fullWidth variant="outlined" label="State" value={state} onChange={e => setState(e.target.value)} required />
-                            </Grid>
-                            <Grid item xs={12} sm={12}>
-                                <TextField name="contact" type="email" fullWidth variant="outlined" label="Email Contact" value={contact} onChange={e => setContact(e.target.value)} required />
-                            </Grid>
-                            <Grid item xs={12} sm={12}>
-                                <TextField name="description" type="text" fullWidth variant="outlined" label="Description" value={description} onChange={e => setDescription(e.target.value)} required />
-                            </Grid>
+
+            <Button startIcon={<ArrowBack />} onClick={handleClick} className={classes.backBtn}>
+                Back to Dashboard
+            </Button>
+
+            <Paper className={classes.paper} elevation={0}>
+                <Avatar className={classes.avatar}>
+                    <ContactMailIcon style={{ fontSize: 35 }} />
+                </Avatar>
+
+                <Typography component="h1" variant="h4" className={classes.title}>
+                    Partner Application
+                </Typography>
+
+                <Typography component="p" className={classes.subTitle}>
+                    Join the Hardware Kart network as a verified industrial seller.
+                </Typography>
+
+                <form className={`${classes.form} ${classes.root}`} onSubmit={handleSubmit}>
+                    <Grid container spacing={1}>
+
+                        <Grid item xs={12}>
+                            <TextField label="Company Name" fullWidth variant="outlined"
+                                value={name} onChange={e => setName(e.target.value)} required />
                         </Grid>
-                        <Button type="submit" fullWidth variant="contained" color="secondary" className={classes.submit}>
-                            Submit
-                        </Button>
-                    </form>
-                </Paper>
-            </Container>
+
+                        <Grid item xs={12}>
+                            <TextField label="GST / Tax ID" fullWidth variant="outlined"
+                                value={gst} onChange={e => setGst(e.target.value)} required />
+                        </Grid>
+
+                        <Grid item xs={12}>
+                            <TextField label="Registered Address" fullWidth variant="outlined"
+                                value={address} onChange={e => setAddress(e.target.value)} required />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6}>
+                            <TextField label="City" fullWidth variant="outlined"
+                                value={city} onChange={e => setCity(e.target.value)} required />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6}>
+                            <TextField label="State" fullWidth variant="outlined"
+                                value={state} onChange={e => setState(e.target.value)} required />
+                        </Grid>
+
+                        {/* Business Email */}
+                        <Grid item xs={12}>
+                            <TextField label="Business Email" type="email" fullWidth variant="outlined"
+                                value={contact} onChange={e => setContact(e.target.value)} required />
+                        </Grid>
+
+                        {/* ✅ NEW Contact Number */}
+                        <Grid item xs={12}>
+                            <TextField
+                                label="Contact No."
+                                type="tel"
+                                fullWidth
+                                variant="outlined"
+                                value={phone}
+                                onChange={e => setPhone(e.target.value)}
+                                inputProps={{ pattern: "[0-9]{10}" }}
+                                helperText="Enter 10 digit mobile number"
+                                required
+                            />
+                        </Grid>
+
+                        <Grid item xs={12}>
+                            <TextField
+                                label="Business Description"
+                                fullWidth
+                                variant="outlined"
+                                multiline
+                                rows={4}
+                                value={description}
+                                onChange={e => setDescription(e.target.value)}
+                                required
+                            />
+                        </Grid>
+
+                    </Grid>
+
+                    <Button type="submit" fullWidth variant="contained" className={classes.submit}>
+                        Submit Application
+                    </Button>
+                </form>
+            </Paper>
         </Container>
     );
 };

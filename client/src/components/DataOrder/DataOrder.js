@@ -1,245 +1,466 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import { useHistory } from "react-router-dom";
-import * as api from '../../api/index.js';
-import { Button, Typography, Container, Grid } from '@material-ui/core';
-import ArrowBack from '@material-ui/icons/NavigateBeforeTwoTone';
-import { makeStyles } from '@material-ui/core/styles';
-import Box from '@material-ui/core/Box';
-import { Skeleton } from "@material-ui/lab";
-require("es6-promise").polyfill();
-require("isomorphic-fetch");
+import * as api from "../../api/index.js";
 
-var user;
+import {
+  Button,
+  Typography,
+  Container,
+  Grid,
+  Paper,
+  Chip,
+} from "@material-ui/core";
+
+import ArrowBack from "@material-ui/icons/NavigateBeforeTwoTone";
+import CheckCircleIcon from "@material-ui/icons/CheckCircle";
+import LocalShippingIcon from "@material-ui/icons/LocalShipping";
+import CancelIcon from "@material-ui/icons/Cancel";
+import PlaylistAddCheckIcon from "@material-ui/icons/PlaylistAddCheck";
+
+import { makeStyles } from "@material-ui/core/styles";
+import { Skeleton } from "@material-ui/lab";
+
+const useStyles = makeStyles((theme) => ({
+  rootContainer: {
+    paddingTop: theme.spacing(4),
+    paddingBottom: theme.spacing(8),
+  },
+
+  pageHeader: {
+    display: "flex",
+    alignItems: "center",
+    marginBottom: theme.spacing(4),
+    borderBottom: "1px solid #e0e0e0",
+    paddingBottom: theme.spacing(2),
+  },
+
+  pageTitle: {
+    fontWeight: 800,
+    color: "#051025",
+    marginLeft: theme.spacing(2),
+  },
+
+  backBtn: {
+    color: "#546e7a",
+    textTransform: "none",
+    fontWeight: 600,
+    "&:hover": {
+      backgroundColor: "transparent",
+      color: "#051025",
+    },
+  },
+
+  orderCard: {
+    marginBottom: theme.spacing(3),
+    borderRadius: "16px",
+    border: "1px solid #f0f0f0",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
+    overflow: "hidden",
+    transition: "transform 0.2s",
+    "&:hover": {
+      transform: "translateY(-3px)",
+      boxShadow: "0 8px 20px rgba(0,0,0,0.08)",
+    },
+  },
+
+  cardHeader: {
+    backgroundColor: "#f8f9fa",
+    padding: theme.spacing(2),
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottom: "1px solid #e0e0e0",
+  },
+
+  orderId: {
+    fontWeight: 700,
+    color: "#37474f",
+    fontSize: "0.9rem",
+  },
+
+  dateText: {
+    color: "#78909c",
+    fontSize: "0.85rem",
+  },
+
+  cardContent: {
+    padding: theme.spacing(3),
+  },
+
+  productTitle: {
+    fontWeight: 800,
+    fontSize: "1.2rem",
+    color: "#051025",
+    marginBottom: theme.spacing(1),
+  },
+
+  detailRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    marginBottom: theme.spacing(1),
+    borderBottom: "1px dashed #e0e0e0",
+    paddingBottom: theme.spacing(1),
+  },
+
+  label: {
+    color: "#78909c",
+    fontSize: "0.9rem",
+    fontWeight: 500,
+  },
+
+  value: {
+    color: "#051025",
+    fontWeight: 600,
+    fontSize: "0.95rem",
+  },
+
+  totalRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    marginTop: theme.spacing(2),
+    paddingTop: theme.spacing(2),
+    borderTop: "2px solid #e0e0e0",
+  },
+
+  totalAmount: {
+    color: "#2e7d32",
+    fontWeight: 800,
+    fontSize: "1.2rem",
+  },
+
+  cardActions: {
+    backgroundColor: "#ffffff",
+    padding: theme.spacing(2),
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: "12px",
+    borderTop: "1px solid #f0f0f0",
+  },
+
+  actionBtn: {
+    borderRadius: "20px",
+    textTransform: "none",
+    fontWeight: 700,
+    boxShadow: "none",
+  },
+
+  acceptBtn: {
+    backgroundColor: "#051025",
+    color: "#fff",
+    "&:hover": {
+      backgroundColor: "#2962ff",
+    },
+  },
+
+  declineBtn: {
+    borderColor: "#d32f2f",
+    color: "#d32f2f",
+    "&:hover": {
+      backgroundColor: "#ffebee",
+    },
+  },
+
+  dispatchBtn: {
+    backgroundColor: "#2962ff",
+    color: "#fff",
+    "&:hover": {
+      backgroundColor: "#1565c0",
+    },
+  },
+
+  statusChip: {
+    fontWeight: 700,
+    fontSize: "0.75rem",
+    height: "24px",
+  },
+
+  statusPending: {
+    backgroundColor: "#fff3e0",
+    color: "#ef6c00",
+  },
+
+  statusProcess: {
+    backgroundColor: "#e3f2fd",
+    color: "#1565c0",
+  },
+
+  statusDispatched: {
+    backgroundColor: "#e8f5e9",
+    color: "#2e7d32",
+  },
+}));
 
 const DataOrder = () => {
+  const classes = useStyles();
+  const history = useHistory();
 
-    const [list, setList] = useState([]);
-    // const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(true)
-    let history = useHistory();
-    const [show, setShow] = useState(false);
-    // const [disabled, setDisabled] = useState(false);
+  const [list, setList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isCompany, setIsCompany] = useState(false);
 
-    useEffect(() => {
-        setLoading(true);
-        user = JSON.parse(localStorage.getItem('profile'));
-        if (user.result.isCompany)
-            setShow(true);
-        api.getOrder()
-            .then(data => {
-                console.log(data.data);
-                setList(data.data);
-                setLoading(false);
-            })
-            .catch(err => console.log(err));
-    }, []);
+  useEffect(() => {
+    fetchOrders();
+  }, []);
 
-    const useStyles = makeStyles({
-        root: {
-            minWidth: 275,
-            backgroundColor: "#f2f2f2"
-        },
-        bullet: {
-            display: 'inline-block',
-            margin: '0 2px',
-            transform: 'scale(0.8)',
-        },
-        title: {
-            fontSize: 14,
-        },
-        pos: {
-            marginBottom: 8,
-        },
-        button: {
-            marginRight: 3,
-            align: `right`,
-        },
-        date: {
-            marginRight: 3,
-            align: `right`,
-        },
-        gcontainer: {
-            paddingLeft: "30px",
-            paddingRight: "10px"
-        },
-        gcontainersubject: {
-            paddingLeft: "30px",
-            paddingRight: "10px",
-            backgroundColor: "#8c8c8c"
-        },
-        gcontainerbody: {
-            paddingLeft: "20px",
-            paddingRight: "10px",
-            paddingBottom: "10px",
-            paddingTop: "6px",
-            marginBottom: "15px",
-            backgroundColor: "#cccccc"
-        },
-        conma: {
-            margin: 15
-        },
-        typoColor: {
-            color: "#000000"
-        },
-        typoColorSubject: {
-            color: "#000000",
-            paddingLeft: "15px",
-            paddingRight: "10px",
-            paddingBottom: "5px",
-            paddingTop: "5px",
-        }
-    });
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
 
-    const classes = useStyles();
+      const user = JSON.parse(localStorage.getItem("profile"));
+      if (user?.result?.isCompany) setIsCompany(true);
 
-    function handleClick(e) {
-        e.preventDefault();
-        history.push('/');
+      const res = await api.getOrder();
+      const orders = Array.isArray(res.data)
+        ? res.data
+        : res.data?.data || [];
+
+      setList(orders);
+    } catch (err) {
+      console.log(err);
+      setList([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClick = () => history.push("/");
+
+  const doOperation = async (row, flag) => {
+    try {
+      const id = row?.orderData?._id;
+      const status = row?.orderData?.status?.toLowerCase();
+
+      if (!id || !status) return;
+
+      if (status === "pending" && flag) await api.acceptOrder(id);
+      else if (status === "pending" && !flag) await api.declineOrder(id);
+      else if (status === "inprocess") await api.dispatchOrder(id);
+
+      fetchOrders();
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const getStatusChip = (status) => {
+    const s = status?.toLowerCase();
+
+    if (s === "pending") {
+      return (
+        <Chip
+          label="Pending Approval"
+          className={`${classes.statusChip} ${classes.statusPending}`}
+        />
+      );
     }
 
-    function doOperation(row, e, flag) {
-        e.preventDefault();
-        console.log(row);
-        // eslint-disable-next-line eqeqeq
-        if (row.orderData.status.toLowerCase() == 'pending' && flag) {
-            api.acceptOrder(row.orderData._id)
-                .then(data => {
-                    api.getOrder()
-                        .then(data => setList(data.data))
-                        .catch(err => console.log(err))
-                })
-                .catch(err => console.log(err))
-        }
-        // eslint-disable-next-line eqeqeq
-        else if (row.orderData.status.toLowerCase() == 'inprocess' && flag) {
-            api.dispatchOrder(row.orderData._id)
-                .then(data => {
-                    api.getOrder()
-                        .then(data => setList(data.data))
-                        .catch(err => console.log(err))
-                })
-                .catch(err => console.log(err))
-        }
-        // eslint-disable-next-line eqeqeq
-        else if (row.orderData.status.toLowerCase() == 'pending' && !flag) {
-            api.declineOrder(row.orderData._id)
-                .then(data => {
-                    api.getOrder()
-                        .then(data => setList(data.data))
-                        .catch(err => console.log(err))
-                })
-                .catch(err => console.log(err))
-        }
-        // eslint-disable-next-line eqeqeq
-        else if (row.orderData.status.toLowerCase() == 'dispatched' && flag) {
-            // setDisabled(true);
-        }
+    if (s === "inprocess") {
+      return (
+        <Chip
+          label="Processing"
+          icon={<PlaylistAddCheckIcon style={{ fontSize: 16 }} />}
+          className={`${classes.statusChip} ${classes.statusProcess}`}
+        />
+      );
     }
 
-    return (
-        <div>
-            { loading ?
+    if (s === "dispatched") {
+      return (
+        <Chip
+          label="Dispatched"
+          icon={<CheckCircleIcon style={{ fontSize: 16 }} />}
+          className={`${classes.statusChip} ${classes.statusDispatched}`}
+        />
+      );
+    }
+
+    return <Chip label={status || "Unknown"} size="small" />;
+  };
+
+  return (
+    <Container maxWidth="md" className={classes.rootContainer}>
+      <div className={classes.pageHeader}>
+        <Button
+          startIcon={<ArrowBack />}
+          onClick={handleClick}
+          className={classes.backBtn}
+        >
+          Back
+        </Button>
+
+        <Typography variant="h5" className={classes.pageTitle}>
+          Order Management
+        </Typography>
+      </div>
+
+      {loading ? (
+        [1, 2, 3].map((i) => (
+          <Skeleton
+            key={i}
+            height={200}
+            style={{ marginBottom: 20, borderRadius: 16 }}
+          />
+        ))
+      ) : (
+        list.map((row, index) => {
+          const o = row.orderData || {};
+          const p = row.productData || {};
+          const c = row.companyData || {};
+
+          return (
+            <Paper key={index} className={classes.orderCard} elevation={0}>
+              <div className={classes.cardHeader}>
                 <div>
-                    <Skeleton height={200} />
-                    <Skeleton height={200} />
-                    <Skeleton height={200} />
-                </div>
-                :
-                <Container maxWidth="lg">
-                    <Button variant="outlined" style={{ width: 120, marginBottom: 12 }} fontSize="medium" color="inherit" startIcon={<ArrowBack style={{ fontSize: 30 }} />} onClick={(e) => handleClick(e)} backgroundcolor="gray">Back</Button>
-                    {list.map((row, index) => <div key={index}>
-                        <Grid container spacing={1} direction="row" justify="flex-start" alignItems="flex-start" key={index}>
-                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainersubject}>
-                                <Typography variant="button" className={classes.typoColorSubject} component="div">
-                                    <Box fontWeight={550} fontSize="h6.fontSize">
-                                        OrderId : {row.orderData._id}
-                                    </Box>
-                                </Typography>
-                            </Grid>
-                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainersubject}>
-                                <Typography variant="button" className={classes.typoColorSubject} component="div">
-                                    <Box fontWeight={550} fontSize="h6.fontSize">
-                                        OrderStatus : {row.orderData.status}
-                                    </Box>
-                                </Typography>
-                            </Grid>
-                            <Grid container spacing={1} className={classes.gcontainerbody} direction="row" justify="flex-start" alignItems="flex-start">
-                                <Grid item xs={12} sm={9} md={9} className={classes.gcontainer}>
-                                    <Grid container spacing={1} className={classes.gcontainerbody} direction="row" justify="flex-start" alignItems="flex-start">
-                                        <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                            <Typography variant="body1" className={classes.typoColor} component="div">
-                                                <Box fontWeight={500} fontSize="h6.fontSize">
-                                                    Product Name : {row.productData.name}
-                                                </Box>
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                            <Typography variant="body1" className={classes.typoColor} component="div">
-                                                <Box fontWeight={500} fontSize="h6.fontSize">
-                                                    Seller Name : {row.companyData.name}
-                                                </Box>
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                            <Typography variant="body1" className={classes.typoColor} component="div">
-                                                <Box fontWeight={500} fontSize="h6.fontSize">
-                                                    Product Price : {row.productData.price}
-                                                </Box>
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                            <Typography variant="body1" className={classes.typoColor} component="div">
-                                                <Box fontWeight={500} fontSize="h6.fontSize">
-                                                    Quantity : {row.orderData.quantity}
-                                                </Box>
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                            <Typography variant="body1" className={classes.typoColor} component="div">
-                                                <Box fontWeight={500} fontSize="h6.fontSize">
-                                                    Total Amount : {row.orderData.amount}
-                                                </Box>
-                                            </Typography>
-                                        </Grid>
-                                        <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                            <Typography variant="body2" className={classes.typoColor} component="div">
-                                                <Box fontWeight={500} fontSize="body1.fontSize">
-                                                    *{new Date(row.orderData.date).toUTCString()}
-                                                </Box>
-                                            </Typography>
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                                <Grid item xs={12} sm={3} md={3} className={classes.gcontainer}>
-                                    <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                        {show ?
-                                            (() => {
-                                                switch (row.orderData.status.toLowerCase()) {
-                                                    case "pending": return <Button variant="contained" style={{ width: 250, marginTop: 10 }} fontSize="large" color="secondary" align="center" onClick={(e) => doOperation(row, e, true)}>Accept</Button>;
-                                                    case "inprocess": return <Button variant="contained" style={{ width: 250, marginTop: 10 }} fontSize="large" color="secondary" align="center" onClick={(e) => doOperation(row, e, true)}>Dispatch</Button>;
-                                                    case "dispatched": return <Button variant="contained" style={{ width: 250, marginTop: 10 }} fontSize="large" color="secondary" align="center" disabled onClick={(e) => doOperation(row, e, true)}>dispatched</Button>;;
-                                                    default: return null;
-                                                }
-                                            })()
-                                            : null}
-                                    </Grid>
-                                    <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                        {
-                                            // eslint-disable-next-line eqeqeq
-                                            (show && row.orderData.status.toLowerCase() == 'pending') ?
-                                                <Button variant="contained" style={{ width: 250, marginTop: 10 }} fontSize="large" color="secondary" align="center" onClick={(e) => doOperation(row, e, false)}>Decline</Button>
-                                                : null}
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-                        </Grid>
-                    </div>
-                    )
-                    }
-                </Container >}
-        </div >
+                  <Typography className={classes.orderId}>
+                    ORDER #
+                    {o._id?.substring(0, 8)?.toUpperCase() || "N/A"}
+                  </Typography>
 
-    );
+                  <Typography className={classes.dateText}>
+                    {o.date
+                      ? new Date(o.date).toLocaleString()
+                      : "-"}
+                  </Typography>
+                </div>
+
+                {getStatusChip(o.status)}
+              </div>
+
+              <div className={classes.cardContent}>
+                <Typography className={classes.productTitle}>
+                  {p.name || "-"}
+                </Typography>
+
+                <Grid container spacing={4}>
+                  <Grid item xs={12} sm={6}>
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>Seller</span>
+                      <span className={classes.value}>
+                        {c.name || "-"}
+                      </span>
+                    </div>
+
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>
+                        Customer Name
+                      </span>
+                      <span className={classes.value}>
+                        {o.fullName || "-"}
+                      </span>
+                    </div>
+
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>
+                        Contact No.
+                      </span>
+                      <span className={classes.value}>
+                        {o.phone || "-"}
+                      </span>
+                    </div>
+
+                    <div className={classes.detailRow}>
+                    <span className={classes.label}>Transport Address</span>
+                    <span className={classes.value}>
+                        {o.transport || "-"}
+                    </span>
+                    </div>
+
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>City</span>
+                      <span className={classes.value}>
+                        {o.city || "-"}
+                      </span>
+                    </div>
+
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>State</span>
+                      <span className={classes.value}>
+                        {o.state || "-"}
+                      </span>
+                    </div>
+
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>Quantity</span>
+                      <span className={classes.value}>
+                        x {o.quantity ?? "-"}
+                      </span>
+                    </div>
+                  </Grid>
+
+                  <Grid item xs={12} sm={6}>
+                    <div className={classes.detailRow}>
+                      <span className={classes.label}>
+                        Unit Price
+                      </span>
+                      <span className={classes.value}>
+                        Rs. {p.price ?? "-"}
+                      </span>
+                    </div>
+
+                    <div className={classes.totalRow}>
+                      <span className={classes.label}>TOTAL</span>
+                      <span className={classes.totalAmount}>
+                        Rs. {o.amount ?? "-"}
+                      </span>
+                    </div>
+                  </Grid>
+                </Grid>
+              </div>
+
+              {isCompany && (
+                <div className={classes.cardActions}>
+                  {o.status?.toLowerCase() === "pending" && (
+                    <>
+                      <Button
+                        variant="outlined"
+                        startIcon={<CancelIcon />}
+                        className={`${classes.actionBtn} ${classes.declineBtn}`}
+                        onClick={() => doOperation(row, false)}
+                      >
+                        Decline
+                      </Button>
+
+                      <Button
+                        variant="contained"
+                        startIcon={<CheckCircleIcon />}
+                        className={`${classes.actionBtn} ${classes.acceptBtn}`}
+                        onClick={() => doOperation(row, true)}
+                      >
+                        Accept Order
+                      </Button>
+                    </>
+                  )}
+
+                  {o.status?.toLowerCase() === "inprocess" && (
+                    <Button
+                      variant="contained"
+                      startIcon={<LocalShippingIcon />}
+                      className={`${classes.actionBtn} ${classes.dispatchBtn}`}
+                      onClick={() => doOperation(row, true)}
+                    >
+                      Dispatch Order
+                    </Button>
+                  )}
+
+                  {o.status?.toLowerCase() === "dispatched" && (
+                    <Button disabled className={classes.actionBtn}>
+                      Completed
+                    </Button>
+                  )}
+                </div>
+              )}
+            </Paper>
+          );
+        })
+      )}
+
+      {!loading && list.length === 0 && (
+        <div style={{ textAlign: "center", marginTop: 50, color: "#90a4ae" }}>
+          <Typography variant="h6">No orders found.</Typography>
+        </div>
+      )}
+    </Container>
+  );
 };
 
 export default DataOrder;

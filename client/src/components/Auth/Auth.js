@@ -13,7 +13,7 @@ import Input from './Input';
 
 const initialState = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' };
 
-const SignUp = () => {
+const Auth = () => {
     const [form, setForm] = useState(initialState);
     const [isSignup, setIsSignup] = useState(false);
     const dispatch = useDispatch();
@@ -45,7 +45,6 @@ const SignUp = () => {
 
         try {
             dispatch({ type: AUTH, data: { result, token } });
-
             history.push('/');
         } catch (error) {
             console.log(error);
@@ -60,10 +59,12 @@ const SignUp = () => {
         <Container component="main" maxWidth="xs">
             <Paper className={classes.paper} elevation={3}>
                 <Avatar className={classes.avatar}>
-                    <LockOutlinedIcon />
+                    <LockOutlinedIcon style={{ fontSize: 30 }}/>
                 </Avatar>
-                <Typography component="h1" variant="h5">{isSignup ? 'Sign up' : 'Sign in'}</Typography>
-                <form className={classes.form} onSubmit={handleSubmit}>
+                <Typography component="h1" variant="h4" className={classes.title}>
+                    {isSignup ? 'Create Account' : 'Welcome Back'}
+                </Typography>
+                <form className={`${classes.form} ${classes.root}`} onSubmit={handleSubmit}>
                     <Grid container spacing={2}>
                         {isSignup && (
                             <>
@@ -75,14 +76,21 @@ const SignUp = () => {
                         <Input name="password" label="Password" handleChange={handleChange} type={showPassword ? 'text' : 'password'} handleShowPassword={handleShowPassword} />
                         {isSignup && <Input name="confirmPassword" label="Repeat Password" handleChange={handleChange} type="password" />}
                     </Grid>
-                    <Button type="submit" fullWidth variant="contained" color="primary" className={classes.submit}>
+                    <Button type="submit" fullWidth variant="contained" className={classes.submit}>
                         {isSignup ? 'Sign Up' : 'Sign In'}
                     </Button>
                     <GoogleLogin
                         clientId="819499086422-q0snlu8vg2qn1o1f7cadlffpgon8s390.apps.googleusercontent.com"
                         render={(renderProps) => (
-                            <Button className={classes.googleButton} color="primary" fullWidth onClick={renderProps.onClick} disabled={renderProps.disabled} startIcon={<Icon />} variant="contained">
-                                With Google
+                            <Button 
+                                className={classes.googleButton} 
+                                fullWidth 
+                                onClick={renderProps.onClick} 
+                                disabled={renderProps.disabled} 
+                                startIcon={<Icon />} 
+                                variant="contained"
+                            >
+                                Continue with Google
                             </Button>
                         )}
                         onSuccess={googleSuccess}
@@ -91,8 +99,8 @@ const SignUp = () => {
                     />
                     <Grid container justify="flex-end">
                         <Grid item>
-                            <Button onClick={switchMode}>
-                                {isSignup ? 'Already have an account? Sign in' : "Don't have an account? Sign Up"}
+                            <Button onClick={switchMode} className={classes.switchModeBtn}>
+                                {isSignup ? 'Already have an account? Sign in' : "New to Hardware Kart? Create an account"}
                             </Button>
                         </Grid>
                     </Grid>
@@ -102,4 +110,4 @@ const SignUp = () => {
     );
 };
 
-export default SignUp;
+export default Auth;

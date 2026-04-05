@@ -1,98 +1,191 @@
 import React, { useState, useEffect } from 'react';
 import { useHistory } from "react-router-dom";
 import * as api from '../../api/index.js';
-import { Button, Typography, Container, Grid } from '@material-ui/core';
+import { Button, Typography, Container, Paper, Chip, Avatar } from '@material-ui/core';
 import ArrowBack from '@material-ui/icons/NavigateBeforeTwoTone';
+import ReplyIcon from '@material-ui/icons/Reply';
+import PersonIcon from '@material-ui/icons/Person';
+import BusinessIcon from '@material-ui/icons/Business';
 import { makeStyles } from '@material-ui/core/styles';
-import Box from '@material-ui/core/Box';
 import { Skeleton } from "@material-ui/lab";
-require("es6-promise").polyfill();
-require("isomorphic-fetch");
 
 var user;
 
+const useStyles = makeStyles((theme) => ({
+
+    rootContainer: {
+        paddingTop: theme.spacing(4),
+        paddingBottom: theme.spacing(8),
+    },
+
+    pageHeader: {
+        display: 'flex',
+        alignItems: 'center',
+        marginBottom: theme.spacing(4),
+        borderBottom: '1px solid #e0e0e0',
+        paddingBottom: theme.spacing(2),
+    },
+
+    pageTitle: {
+        fontWeight: 800,
+        color: '#051025',
+        marginLeft: theme.spacing(2),
+    },
+
+    backBtn: {
+        color: '#546e7a',
+        textTransform: 'none',
+        fontWeight: 600,
+        '&:hover': {
+            backgroundColor: 'transparent',
+            color: '#051025',
+        }
+    },
+
+    /* ================= CHAT MESSAGE LAYOUT ================= */
+
+    messageRow: {
+        width: '100%',
+        display: 'flex',
+        marginBottom: theme.spacing(3),
+    },
+
+    sentRow: {
+        justifyContent: 'flex-end',
+    },
+
+    receivedRow: {
+        justifyContent: 'flex-start',
+    },
+
+    messageCard: {
+        width: '100%',
+        maxWidth: '855px',
+        padding: theme.spacing(3),
+        borderRadius: '18px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+        transition: 'all 0.25s ease',
+
+        '&:hover': {
+            transform: 'translateY(-4px) scale(1.01)',
+            boxShadow: '0 14px 32px rgba(0,0,0,0.12)',
+        }
+    },
+
+    sentCard: {
+        backgroundColor: '#e3f2fd',
+        border: '1px solid #bbdefb',
+    },
+
+    receivedCard: {
+        backgroundColor: '#ffffff',
+        border: '1px solid #f0f0f0',
+    },
+
+    subjectLine: {
+        fontWeight: 700,
+        color: '#051025',
+        marginBottom: theme.spacing(1),
+    },
+
+    messageBody: {
+        color: '#37474f',
+        fontSize: '1rem',
+        lineHeight: 1.6,
+        marginBottom: theme.spacing(2),
+    },
+
+    metaContainer: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: theme.spacing(2),
+        paddingTop: theme.spacing(2),
+        borderTop: '1px solid rgba(0,0,0,0.05)',
+        flexWrap: 'wrap',
+        gap: '12px'
+    },
+
+    timestamp: {
+        fontSize: '0.75rem',
+        color: '#90a4ae',
+        fontWeight: 500,
+    },
+
+    productChip: {
+        backgroundColor: '#051025',
+        color: '#fff',
+        fontWeight: 600,
+        height: '24px',
+        fontSize: '0.75rem',
+    },
+
+    userChip: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        marginBottom: theme.spacing(2),
+    },
+
+    avatar: {
+        width: 32,
+        height: 32,
+        backgroundColor: '#2962ff',
+    },
+
+    senderName: {
+        fontWeight: 600,
+        fontSize: '0.9rem',
+        color: '#546e7a',
+    },
+
+    replyBtn: {
+        backgroundColor: '#2962ff',
+        color: '#fff',
+        borderRadius: '22px',
+        textTransform: 'none',
+        padding: '7px 22px',
+        fontSize: '0.85rem',
+        transition: 'all 0.25s ease',
+
+        '&:hover': {
+            backgroundColor: '#1565c0',
+            transform: 'translateY(-2px)',
+            boxShadow: '0 6px 18px rgba(41,98,255,0.35)',
+        }
+    }
+
+}));
+
+/* ================= COMPONENT ================= */
+
 const DataInquiry = () => {
 
+    const classes = useStyles();
     const [list, setList] = useState([]);
     const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(true);
+
     let history = useHistory();
+
     useEffect(() => {
-        setLoading(true);
+
         user = JSON.parse(localStorage.getItem('profile'));
-        if (user.result.isCompany) {
+
+        if (user?.result?.isCompany) {
             setEmail(user.result.ccontact);
-        }
-        else {
+        } else {
             setEmail(user.result.email);
         }
 
         api.getInquiry()
             .then(data => {
-                console.log(data.data);
                 setList(data.data);
                 setLoading(false);
             })
             .catch(err => console.log(err));
+
     }, []);
-
-    const useStyles = makeStyles({
-        root: {
-            minWidth: 275,
-            backgroundColor: "#f2f2f2"
-        },
-        bullet: {
-            display: 'inline-block',
-            margin: '0 2px',
-            transform: 'scale(0.8)',
-        },
-        title: {
-            fontSize: 14,
-        },
-        pos: {
-            marginBottom: 8,
-        },
-        button: {
-            marginRight: 3,
-            align: `right`,
-        },
-        date: {
-            marginRight: 3,
-            align: `right`,
-        },
-        gcontainer: {
-            paddingLeft: "30px",
-            paddingRight: "10px"
-        },
-        gcontainersubject: {
-            paddingLeft: "30px",
-            paddingRight: "10px",
-            backgroundColor: "#8c8c8c"
-        },
-        gcontainerbody: {
-            paddingLeft: "22px",
-            paddingRight: "10px",
-            paddingBottom: "10px",
-            paddingTop: "6px",
-            marginBottom: "15px",
-            backgroundColor: "#cccccc"
-        },
-        conma: {
-            margin: 15
-        },
-        typoColor: {
-            color: "#000000"
-        },
-        typoColorSubject: {
-            color: "#000000",
-            paddingLeft: "15px",
-            paddingRight: "10px",
-            paddingBottom: "5px",
-            paddingTop: "5px",
-        }
-    });
-
-    const classes = useStyles();
 
     function handleClick(e) {
         e.preventDefault();
@@ -101,129 +194,126 @@ const DataInquiry = () => {
 
     function gotoInquiry(row, e) {
         e.preventDefault();
-        console.log(row);
-        var userid = 'blah';
-        if (user.result.isCompany) {
+
+        let userid = 'blah';
+
+        if (user?.result?.isCompany) {
             userid = row.inquiryData.from;
         }
-        history.push({ pathname: `/inquiry/${row.inquiryData.productid}/${userid}`, state: { id: row.inquiryData.productid, userid: userid } });
+
+        history.push({
+            pathname: `/inquiry/${row.inquiryData.productid}/${userid}`,
+            state: { id: row.inquiryData.productid, userid }
+        });
     }
 
     return (
-        <div>
-            { loading ?
-                <div>
-                    <Skeleton height={200} />
-                    <Skeleton height={200} />
-                    <Skeleton height={200} />
+        <Container maxWidth="md" className={classes.rootContainer}>
+
+            {/* Header */}
+            <div className={classes.pageHeader}>
+                <Button
+                    startIcon={<ArrowBack />}
+                    onClick={handleClick}
+                    className={classes.backBtn}
+                >
+                    Back
+                </Button>
+
+                <Typography variant="h5" className={classes.pageTitle}>
+                    Message Center
+                </Typography>
+            </div>
+
+            {loading ? (
+                <>
+                    <Skeleton height={150} style={{ marginBottom: 20, borderRadius: 16 }} />
+                    <Skeleton height={150} style={{ marginBottom: 20, borderRadius: 16 }} />
+                </>
+            ) : (
+                list.map((row, index) => {
+
+                    const isSender = email === row.inquiryData.from;
+
+                    return (
+                        <div
+                            key={index}
+                            className={`${classes.messageRow} ${isSender ? classes.sentRow : classes.receivedRow}`}
+                        >
+                            <Paper className={`${classes.messageCard} ${isSender ? classes.sentCard : classes.receivedCard}`} elevation={0}>
+
+                                <div className={classes.userChip}>
+                                    <Avatar className={classes.avatar}>
+                                        {isSender ? <PersonIcon /> : <BusinessIcon />}
+                                    </Avatar>
+
+                                    <Typography className={classes.senderName}>
+                                        {isSender ? 'You sent' : `From: ${row.inquiryData.from}`}
+                                    </Typography>
+
+                                    {!isSender && (
+                                        <Chip
+                                            label="Received"
+                                            size="small"
+                                            style={{
+                                                backgroundColor: '#e8f5e9',
+                                                color: '#2e7d32',
+                                                fontWeight: 700
+                                            }}
+                                        />
+                                    )}
+                                </div>
+
+                                <Typography variant="h6" className={classes.subjectLine}>
+                                    {row.inquiryData.subject}
+                                </Typography>
+
+                                <Typography className={classes.messageBody}>
+                                    {row.inquiryData.message}
+                                </Typography>
+
+                                <div className={classes.metaContainer}>
+
+                                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                                        <Chip
+                                            label={row.productData.name}
+                                            className={classes.productChip}
+                                            size="small"
+                                        />
+
+                                        <Typography className={classes.timestamp}>
+                                            {new Date(row.inquiryData.date).toLocaleString()}
+                                        </Typography>
+                                    </div>
+
+                                    {!isSender && (
+                                        <Button
+                                            variant="contained"
+                                            className={classes.replyBtn}
+                                            startIcon={<ReplyIcon />}
+                                            onClick={(e) => gotoInquiry(row, e)}
+                                        >
+                                            Reply
+                                        </Button>
+                                    )}
+
+                                </div>
+
+                            </Paper>
+                        </div>
+                    );
+                })
+            )}
+
+            {!loading && list.length === 0 && (
+                <div style={{ textAlign: 'center', marginTop: 50, color: '#90a4ae' }}>
+                    <Typography variant="h6">
+                        No messages found.
+                    </Typography>
                 </div>
-                :
-                <Container maxWidth="lg">
-                    <Button variant="outlined" style={{ width: 120, marginBottom: 12 }} fontSize="medium" color="inherit" startIcon={<ArrowBack style={{ fontSize: 30 }} />} onClick={(e) => handleClick(e)} backgroundcolor="gray">Back</Button>
-                    {list.map((row, index) => <div key={index}>{
-                        // eslint-disable-next-line eqeqeq
-                        email == row.inquiryData.from ?
-                            <Grid container spacing={1} direction="row" justify="flex-start" alignItems="flex-start" key={index}>
-                                <Grid item xs={12} sm={12} md={12} className={classes.gcontainersubject}>
-                                    <Typography variant="button" className={classes.typoColorSubject} component="div">
-                                        <Box fontWeight={550} fontSize="h6.fontSize">
-                                            Subject : {row.inquiryData.subject}
-                                        </Box>
-                                    </Typography>
-                                </Grid>
-                                <Grid container spacing={1} className={classes.gcontainerbody} direction="row" justify="flex-start" alignItems="flex-start">
-                                    <Grid item xs={12} sm={9} md={9} className={classes.gcontainer}>
-                                        <Grid container spacing={1} className={classes.gcontainerbody} direction="row" justify="flex-start" alignItems="flex-start">
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body1" className={classes.typoColor} component="div">
-                                                    <Box fontWeight={500} fontSize="h6.fontSize">
-                                                        Message : {row.inquiryData.message}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body1" className={classes.typoColor} component="div">
-                                                    <Box fontWeight={500} fontSize="h6.fontSize">
-                                                        Product:{row.productData.name}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body1" className={classes.typoColor} component="div">
-                                                    <Box fontWeight={500} fontSize="h6.fontSize">
-                                                        To : {row.inquiryData.to}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body2" className={classes.typoColor} component="div">
-                                                    <Box fontWeight={500} fontSize="body1.fontSize">
-                                                        *{new Date(row.inquiryData.date).toUTCString()}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                        </Grid>
-                                    </Grid>
-                                    <Grid item xs={12} sm={3} md={3} className={classes.gcontainer}>
+            )}
 
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-                            :
-                            <Grid container spacing={1} direction="row" justify="flex-start" alignItems="flex-start" key={index}>
-                                <Grid item xs={12} sm={12} md={12} className={classes.gcontainersubject}>
-                                    <Typography variant="button" className={classes.typoColorSubject} component="div" align="right">
-                                        <Box fontWeight={550} fontSize="h6.fontSize">
-                                            Subject : {row.inquiryData.subject}
-                                        </Box>
-                                    </Typography>
-                                </Grid>
-                                <Grid container spacing={1} className={classes.gcontainerbody} direction="row" justify="flex-start" alignItems="flex-start">
-                                    <Grid item xs={12} sm={3} md={3} className={classes.gcontainer}>
-                                        <Button variant="contained" style={{ width: 250, marginTop: 10 }} fontSize="large" color="secondary" align="center" onClick={(e) => gotoInquiry(row, e)}>Reply to</Button>
-                                    </Grid>
-                                    <Grid item xs={12} sm={9} md={9} className={classes.gcontainer}>
-                                        <Grid container spacing={1} className={classes.gcontainerbody} direction="row" justify="flex-start" alignItems="flex-start">
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body1" className={classes.typoColor} component="div" align="right">
-                                                    <Box fontWeight={500} fontSize="h6.fontSize">
-                                                        Message : {row.inquiryData.message}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body1" className={classes.typoColor} component="div" align="right">
-                                                    <Box fontWeight={500} fontSize="h6.fontSize">
-                                                        Product:{row.productData.name}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body1" className={classes.typoColor} component="div" align="right">
-                                                    <Box fontWeight={500} fontSize="h6.fontSize">
-                                                        From : {row.inquiryData.from}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                            <Grid item xs={12} sm={12} md={12} className={classes.gcontainer}>
-                                                <Typography variant="body2" className={classes.typoColor} component="div" align="right">
-                                                    <Box fontWeight={500} fontSize="body1.fontSize">
-                                                        *{new Date(row.inquiryData.date).toUTCString()}
-                                                    </Box>
-                                                </Typography>
-                                            </Grid>
-                                        </Grid>
-                                    </Grid>
-                                </Grid>
-                            </Grid>
-
-                    }
-                    </div>
-                    )
-                    }
-                </Container >}
-        </div >
-
+        </Container>
     );
 };
 

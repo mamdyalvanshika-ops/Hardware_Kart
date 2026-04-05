@@ -1,31 +1,117 @@
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from "@material-ui/core/styles";
 
 export default makeStyles((theme) => ({
+  '@keyframes fadeInUp': {
+    '0%': { opacity: 0, transform: 'translateY(20px)' },
+    '100%': { opacity: 1, transform: 'translateY(0)' },
+  },
   paper: {
-    marginTop: theme.spacing(8),
+    marginTop: theme.spacing(4),
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
-    padding: theme.spacing(2),
-    border:"none"
+    padding: theme.spacing(5),
+    borderRadius: '16px',
+    backgroundColor: '#ffffff',
+    boxShadow: '0 8px 32px rgba(0, 0, 0, 0.08)',
+    borderTop: '6px solid #051025',
+    animation: '$fadeInUp 0.5s ease-out',
   },
   root: {
-    '& .MuiTextField-root': {
-      margin: theme.spacing(1),
+    '& .MuiTextField-root': { margin: theme.spacing(1.5) },
+    '& .MuiOutlinedInput-root': {
+      borderRadius: '10px',
+      backgroundColor: '#f9fbfd',
+      transition: 'all 0.3s ease',
+      '&.Mui-focused': {
+        backgroundColor: '#ffffff',
+        boxShadow: '0 4px 10px rgba(41, 98, 255, 0.05)',
+        '& fieldset': { borderColor: '#2962ff', borderWidth: '2px' },
+      },
     },
+    '& .Mui-disabled': { backgroundColor: '#f0f2f5', color: '#546e7a' },
   },
   avatar: {
     margin: theme.spacing(1),
-    backgroundColor: theme.palette.secondary.main,
+    backgroundColor: '#e3f2fd',
+    color: '#051025',
+    width: theme.spacing(7),
+    height: theme.spacing(7),
+    boxShadow: 'inset 0 0 10px rgba(0,0,0,0.05)',
   },
-  form: {
-    width: '100%', // Fix IE 11 issue.
-    marginTop: theme.spacing(3),
-  },
+  form: { width: '100%', marginTop: theme.spacing(2) },
   submit: {
     margin: theme.spacing(3, 0, 2),
+    height: '56px',
+    borderRadius: '28px',
+    background: 'linear-gradient(45deg, #051025 30%, #1a237e 90%)',
+    color: '#ffffff',
+    fontWeight: 700,
+    fontSize: '1rem',
+    textTransform: 'none',
+    boxShadow: '0 4px 12px rgba(5, 16, 37, 0.3)',
+    transition: 'all 0.3s ease',
+    '&:hover': {
+      background: 'linear-gradient(45deg, #2962ff 30%, #1565c0 90%)',
+      transform: 'translateY(-2px)',
+      boxShadow: '0 8px 20px rgba(41, 98, 255, 0.4)',
+    },
   },
-  googleButton: {
+  backBtn: {
     marginBottom: theme.spacing(2),
+    color: '#546e7a',
+    textTransform: 'none',
+    fontWeight: 600,
+    paddingLeft: 0,
+    '&:hover': {
+      color: '#051025',
+      backgroundColor: 'transparent',
+      textDecoration: 'underline',
+    },
+  },
+  title: { fontWeight: 800, color: '#051025', marginBottom: theme.spacing(1) },
+  subTitle: { color: '#546e7a', fontSize: '0.95rem', marginBottom: theme.spacing(3), textAlign: 'center' },
+  sectionHeader: {
+    color: '#051025',
+    fontWeight: 700,
+    fontSize: '1rem',
+    marginTop: theme.spacing(2),
+    marginBottom: theme.spacing(1),
+    borderBottom: '1px solid #e0e0e0',
+    paddingBottom: '5px',
+    width: '100%',
+  },
+  amountContainer: {
+    backgroundColor: '#f1f8e9',
+    padding: theme.spacing(2),
+    borderRadius: '12px',
+    border: '1px dashed #66bb6a',
+    marginTop: theme.spacing(2),
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+  },
+  amountText: { color: '#2e7d32', fontWeight: 800, fontSize: '1.2rem' },
+  paymentOption: {
+    marginBottom: theme.spacing(1.5),
+    borderRadius: '12px',
+    padding: theme.spacing(2),
+    boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+    transition: 'all 0.3s ease',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    '&:hover': {
+      transform: 'translateY(-4px) scale(1.02)',
+      boxShadow: '0 10px 20px rgba(0,0,0,0.15)',
+    },
+    '&.selected': {
+      background: 'linear-gradient(135deg, #051025 20%, #2962ff 80%)',
+      color: '#ffffff',
+      transform: 'scale(1.03)',
+      boxShadow: '0 12px 25px rgba(0,0,0,0.2)',
+    },
+    animation: '$fadeInUp 0.5s ease-out',
   },
 }));

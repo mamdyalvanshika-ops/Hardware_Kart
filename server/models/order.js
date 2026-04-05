@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 
 const schema = new mongoose.Schema(
     {
+        fullName: { type: String },
+        phone: { type: String },
         userid: { type: String },
         companyid: { type: String },
         quantity: { type: String },
